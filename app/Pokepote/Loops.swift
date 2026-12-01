@@ -131,7 +131,7 @@ final class Loops {
             falling.cancel()
         } else if falling.isFlying {
             // In the air: no stroll and no action, as while dragging.
-            if falling.advance(now: now) { rememberPlace() }
+            if let sprite = spriteInWindow(), falling.advance(now: now, sprite: sprite) { rememberPlace() }
         } else if !interludePlaying {
             if step != nil {
                 advanceStep(now)
@@ -252,7 +252,8 @@ final class Loops {
 
     /// At the remembered position if it is on a screen, otherwise at the bottom right of the main screen.
     private func placeWindow() {
-        if let position = preferences.position, NSScreen.screens.contains(where: { $0.visibleFrame.contains(position) }) {
+        if let position = preferences.position,
+           RememberedPosition.isOnScreen(origin: position, windowSize: window.frame.size, screens: NSScreen.screens.map(\.frame)) {
             window.setFrameOrigin(position)
             homeMidX = window.frame.midX
         } else {
@@ -286,7 +287,7 @@ final class Loops {
     private func fallIfAirborne() {
         guard preferences.gravity, !falling.isFlying, let sprite = spriteInWindow(), !falling.isOnFloor(sprite: sprite) else { return }
         stopStep()
-        falling.launch(velocity: .zero, sprite: sprite, now: Date())
+        falling.launch(velocity: .zero, now: Date())
     }
 
     /// Where it is now becomes its place: remembered, and its strolls start from here.
@@ -329,8 +330,8 @@ final class Loops {
             return
         }
         stopStep()
-        if preferences.gravity, let sprite = spriteInWindow() {
-            falling.launch(velocity: velocity, sprite: sprite, now: Date())
+        if preferences.gravity, spriteInWindow() != nil {
+            falling.launch(velocity: velocity, now: Date())
         } else {
             rememberPlace()
         }

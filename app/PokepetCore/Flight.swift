@@ -45,6 +45,8 @@ public struct Flight: Equatable, Sendable {
         }
         if position.y <= area.floor {
             position.y = area.floor
+            // Thrown upward from below the floor (over the Dock): it just rises, nothing to bounce on.
+            guard velocity.dy < 0 else { return }
             let rebound = abs(velocity.dy) * Self.floorBounce
             if rebound < Self.restSpeed {
                 velocity = .zero

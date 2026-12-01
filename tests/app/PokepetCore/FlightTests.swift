@@ -95,3 +95,13 @@ func startingOutsideComesBackIn() {
     #expect(flight.position.x <= 1000)
     #expect(flight.position.y <= 800)
 }
+
+@Test("lancé vers le haut depuis sous le sol, il s'envole sans être freiné")
+func thrownUpFromBelowTheFloorFliesFreely() {
+    var flight = Flight(position: CGPoint(x: 500, y: 20), velocity: CGVector(dx: 500, dy: 1000))
+    flight.advance(by: frame, in: area)
+    #expect(!flight.landed)
+    #expect(flight.position.y == 50)
+    #expect(flight.velocity.dy > 900)
+    #expect(flight.velocity.dx == 500)
+}
