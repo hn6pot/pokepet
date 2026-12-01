@@ -54,7 +54,7 @@ Enlève l'app, le démarrage automatique, le mod et `~/.pokepet/`.
 - **Clic droit** : son nom, son stade, les réponses du jour, « Un autre Pokémon » (repart bébé, compteur à zéro), « Position par défaut » (retour en bas à droite), « Taille normale », « Quitter Poképote ».
 - **Barre des menus** : le Pokémon du jour s'y trouve aussi. Un clic ouvre une petite fenêtre à deux onglets :
   « Récap » (tokens générés et relus du cache aujourd'hui, réponses du jour, messages envoyés ce mois-ci, lancements `claude -p` à part)
-  et « Réglages » (afficher ou cacher le compagnon, sa taille, les actions du clic droit).
+  et « Réglages » (afficher ou cacher le compagnon, sa taille, la gravité pour qu'il retombe et se lance, les actions du clic droit).
   Les chiffres sont lus sur le Mac, dans les journaux de Claude Code (`~/.claude/projects`), et gardés dans `~/.pokepet/usage.json` ; rien ne sort du Mac.
   Sur un Mac à encoche dont la barre des menus est pleine, l'icône peut se cacher derrière l'encoche : la glisser vers la droite avec ⌘, ou masquer d'autres icônes dans Réglages Système › Barre des menus.
   Si le compagnon est caché et l'icône introuvable, rouvrir Poképote (`open -a Poképote`) le fait revenir.

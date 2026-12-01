@@ -41,6 +41,8 @@ final class Loops {
     private(set) var dayResponses = 0
     var dragging = false
     private var lastHover: Hover?
+    /// The flight in progress when gravity is on.
+    private let falling: Gravity
 
     private var timers: [Timer] = []
 
@@ -50,11 +52,15 @@ final class Loops {
         self.sprites = sprites
         self.preferences = preferences
         self.stateDirectory = stateDirectory
+        falling = Gravity(window: window)
     }
 
     func start() {
         reload()
         placeWindow()
+        // A flight launched by the first resize started from the window's spot before it was placed.
+        falling.cancel()
+        fallIfAirborne()
         timers = [
             Timer.scheduledTimer(withTimeInterval: 1.0 / 60, repeats: true) { [weak self] _ in
                 MainActor.assumeIsolated { self?.tick() }
@@ -122,6 +128,10 @@ final class Loops {
         }
         if dragging {
             stopStep()
+            falling.cancel()
+        } else if falling.isFlying {
+            // In the air: no stroll and no action, as while dragging.
+            if falling.advance(now: now) { rememberPlace() }
         } else if !interludePlaying {
             if step != nil {
                 advanceStep(now)
@@ -236,6 +246,8 @@ final class Loops {
         let size = CGSize(width: width * view.scale, height: height * view.scale + view.bubbleHeight)
         let old = window.frame
         window.setFrame(CGRect(origin: CGPoint(x: old.midX - size.width / 2, y: old.minY), size: size), display: true)
+        // With gravity, the feet move with the size: back onto the floor.
+        fallIfAirborne()
     }
 
     /// At the remembered position if it is on a screen, otherwise at the bottom right of the main screen.
@@ -251,15 +263,35 @@ final class Loops {
     /// The sprite itself 40 points from the right and 47 from the bottom of the main screen (the one with the menu bar).
     private func placeAtDefault() {
         guard let screen = NSScreen.screens.first else { return }
-        guard let species = appearance?.species,
-              let image = sprites.animation(.idle, species: species, direction: .front)?.images.first,
-              let sprite = view.silhouette(of: image)
-        else {
+        guard let sprite = spriteInWindow() else {
             window.setFrameOrigin(CGPoint(x: screen.visibleFrame.maxX - window.frame.width, y: screen.visibleFrame.minY))
             homeMidX = window.frame.midX
             return
         }
         window.setFrameOrigin(DefaultPlacement.origin(usableArea: screen.visibleFrame, spriteInWindow: sprite))
+        homeMidX = window.frame.midX
+    }
+
+    /// The visible sprite inside the window, measured on the first idle image.
+    private func spriteInWindow() -> CGRect? {
+        guard let species = appearance?.species,
+              let image = sprites.animation(.idle, species: species, direction: .front)?.images.first
+        else { return nil }
+        return view.silhouette(of: image)
+    }
+
+    // MARK: Gravity
+
+    /// With gravity on, a pet that is not on the floor falls straight down.
+    private func fallIfAirborne() {
+        guard preferences.gravity, !falling.isFlying, let sprite = spriteInWindow(), !falling.isOnFloor(sprite: sprite) else { return }
+        stopStep()
+        falling.launch(velocity: .zero, sprite: sprite, now: Date())
+    }
+
+    /// Where it is now becomes its place: remembered, and its strolls start from here.
+    private func rememberPlace() {
+        preferences.position = window.frame.origin
         homeMidX = window.frame.midX
     }
 
@@ -288,10 +320,20 @@ final class Loops {
         }
     }
 
-    func positionChosen() {
+    /// The mouse let go. Dragged: with gravity it flies off with the throw, without it stays where it was put.
+    /// A plain click does the click's action; with gravity, a pet caught in the air then falls again.
+    func released(dragged: Bool, velocity: CGVector) {
+        guard dragged else {
+            click()
+            fallIfAirborne()
+            return
+        }
         stopStep()
-        preferences.position = window.frame.origin
-        homeMidX = window.frame.midX
+        if preferences.gravity, let sprite = spriteInWindow() {
+            falling.launch(velocity: velocity, sprite: sprite, now: Date())
+        } else {
+            rememberPlace()
+        }
     }
 
     func changeSize(factor: Double) {
@@ -312,6 +354,7 @@ final class Loops {
     /// Forgets the remembered position and goes back to the bottom-right corner.
     func defaultPosition() {
         stopStep()
+        falling.cancel()
         preferences.position = nil
         placeAtDefault()
     }
@@ -344,6 +387,21 @@ final class Loops {
         set {
             preferences.terminalTracking = newValue
             reload()
+        }
+    }
+
+    /// From the « Réglages » tab: whether the pet falls and can be thrown. Turned on, it falls at once;
+    /// turned off, it stays where it is, even mid-flight.
+    var gravity: Bool {
+        get { preferences.gravity }
+        set {
+            preferences.gravity = newValue
+            if newValue {
+                fallIfAirborne()
+            } else if falling.isFlying {
+                falling.cancel()
+                rememberPlace()
+            }
         }
     }
 

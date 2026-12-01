@@ -13,6 +13,7 @@ struct SettingsTab: View {
                 Text("Taille")
                 Slider(value: $model.size, in: Preferences.minSize...Preferences.maxSize)
             }
+            Toggle("Gravité", isOn: $model.gravity).toggleStyle(.switch)
             Toggle("Suivre les conversations terminal", isOn: $model.terminalTracking).toggleStyle(.switch)
             Picker("Terminal", selection: $model.terminalApp) {
                 ForEach(TerminalApp.allCases, id: \.self) { Text($0.displayName).tag($0) }
