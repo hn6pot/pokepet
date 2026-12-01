@@ -37,6 +37,12 @@ public final class Preferences {
         set { defaults.set(newValue, forKey: "terminal.suivi") }
     }
 
+    /// True when the pet falls and can be thrown (the « Gravité » setting); off by default.
+    public var gravity: Bool {
+        get { defaults.bool(forKey: "gravite") }
+        set { defaults.set(newValue, forKey: "gravite") }
+    }
+
     /// The terminal that opens a waiting background job; `nil` (absent or unknown) means the app's default.
     public var terminalApp: TerminalApp? {
         get { defaults.string(forKey: "terminal.app").flatMap(TerminalApp.init(rawValue:)) }
