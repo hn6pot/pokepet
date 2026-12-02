@@ -81,3 +81,11 @@ func theChosenTerminalIsRemembered() {
     defaults.set("ghostty", forKey: "terminal.app")
     #expect(p.terminalApp == nil)
 }
+
+@Test("la gravité est éteinte par défaut, et retenue")
+func gravityIsOffByDefaultAndRemembered() {
+    let (p, defaults) = blankPreferences()
+    #expect(p.gravity == false)
+    p.gravity = true
+    #expect(Preferences(defaults: defaults).gravity == true)
+}

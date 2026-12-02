@@ -22,6 +22,9 @@ final class PopoverModel {
     var size = 1.0 {
         didSet { if size != loops.size { loops.setSize(size) } }
     }
+    var gravity = false {
+        didSet { if gravity != loops.gravity { loops.gravity = gravity } }
+    }
     var terminalTracking = true {
         didSet { if terminalTracking != loops.terminalTracking { loops.terminalTracking = terminalTracking } }
     }
@@ -51,6 +54,7 @@ final class PopoverModel {
         appearance = next
         companionVisible = loops.companionVisible
         size = loops.size
+        gravity = loops.gravity
         terminalTracking = loops.terminalTracking
         terminalApp = loops.terminalApp
         refreshUsage()
