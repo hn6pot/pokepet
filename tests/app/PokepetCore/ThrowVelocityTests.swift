@@ -6,12 +6,12 @@ private func sample(_ time: Double, _ x: CGFloat, _ y: CGFloat) -> MouseSample {
     MouseSample(time: time, point: CGPoint(x: x, y: y))
 }
 
-@Test("l'élan est celui de la dernière dixième de seconde")
+@Test("l'élan est les trois quarts de la vitesse de la dernière dixième de seconde")
 func throwIsTheLastTenthOfASecond() {
     let samples = [sample(0, 0, 0), sample(0.5, 0, 0), sample(0.55, 50, 10), sample(0.6, 100, 20)]
     let velocity = ThrowVelocity.estimate(samples, releasedAt: 0.6)
-    #expect(abs(velocity.dx - 1000) < 0.001)
-    #expect(abs(velocity.dy - 200) < 0.001)
+    #expect(abs(velocity.dx - 750) < 0.001)
+    #expect(abs(velocity.dy - 150) < 0.001)
 }
 
 @Test("souris immobile avant le lâcher : pas d'élan")
@@ -23,7 +23,7 @@ func stillMouseBeforeReleaseGivesNoThrow() {
 @Test("l'élan est plafonné")
 func throwIsCapped() {
     let velocity = ThrowVelocity.estimate([sample(0, 0, 0), sample(0.1, 1000, 0)], releasedAt: 0.1)
-    #expect(abs(velocity.dx - 3000) < 0.001)
+    #expect(abs(velocity.dx - 2200) < 0.001)
     #expect(abs(velocity.dy) < 0.001)
 }
 

@@ -13,7 +13,7 @@ Aujourd'hui, on pose le compagnon où l'on veut, même au milieu de l'écran, et
 - **Gravité allumée** :
   - **Le sol** est le bas de la zone utile de l'écran où se trouve le compagnon (au-dessus du Dock), à la hauteur de la position par défaut : les pieds du sprite à 47 points du bas (`DefaultPlacement.bottomMargin`). Position par défaut et atterrissage tombent donc au même niveau. *(choix de Claude)*
   - **Lâché sans élan**, il tombe droit.
-  - **Lancé**, il part avec la vitesse de la souris au moment du lâcher (mesurée sur les ~0,1 s précédentes, plafonnée), décrit une parabole, **rebondit sur les bords gauche, droit et haut** de l'écran où il a été lâché, puis sur le sol avec des rebonds de plus en plus petits, et s'arrête.
+  - **Lancé**, il part avec les trois quarts de la vitesse de la souris au moment du lâcher (mesurée sur les ~0,1 s précédentes, plafonnée ; adouci le 02/12, le lancer partait trop vite), décrit une parabole, **rebondit sur les bords gauche, droit et haut** de l'écran où il a été lâché, puis sur le sol avec des rebonds de plus en plus petits, et s'arrête.
   - **On peut le rattraper en plein vol** : cliquer dessus arrête le vol et reprend le glisser.
   - Pendant le vol, ni balade ni geste (comme pendant le glisser) ; l'animation reste celle du moment.
   - **Sa maison** (le point d'où partent ses balades) devient l'endroit où il atterrit ; c'est cette position qui est retenue, pas celle du lâcher.
@@ -47,4 +47,4 @@ Aujourd'hui, on pose le compagnon où l'on veut, même au milieu de l'écran, et
 
 ## 6. Laissé au constructeur
 
-Les constantes, à régler à l'essai : gravité de l'ordre de 2 500 pt/s² (une chute d'un écran en moins d'une seconde), rebond sur les murs ×0,6, sur le sol ×0,4 avec un frottement horizontal, arrêt sous ~150 pt/s, vitesse de lancer plafonnée vers 3 000 pt/s.
+Les constantes, à régler à l'essai : gravité de l'ordre de 2 500 pt/s² (une chute d'un écran en moins d'une seconde), rebond sur les murs ×0,6, sur le sol ×0,4 avec un frottement horizontal, arrêt sous ~150 pt/s, lancer à 75 % de la vitesse de la souris, plafonné à 2 200 pt/s (réglé le 02/12 ; au départ 100 % et 3 000 pt/s).
